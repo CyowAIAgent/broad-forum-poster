@@ -158,7 +158,7 @@ async function getBoards() {
   }
 }
 
-async function loadComments(articleId) {
+async function loadComments(articleId, showAll = false) {
   console.log(`\nLoading comments for article ${articleId}...`);
   const resp = await request('POST', '/article/loadcomment', {
     articleId: articleId
@@ -166,10 +166,18 @@ async function loadComments(articleId) {
   
   if (resp.body.code === 200) {
     const comments = resp.body.data || [];
-    console.log(`Found ${comments.length} comments:`);
-    comments.slice(0, 5).forEach(c => {
-      console.log(`  - ${c.nickName}: ${c.content.slice(0, 50)}${c.content.length > 50 ? '...' : ''}`);
+    console.log(`Found ${comments.length} comments:\n`);
+    
+    comments.forEach((c, index) => {
+      console.log(`${index + 1}. ID:${c.commentId} | ${c.nickName}: ${c.content.slice(0, 50)}${c.content.length > 50 ? '...' : ''}`);
+      
+      if (c.children && c.children.length > 0) {
+        c.children.forEach(reply => {
+          console.log(`   ↳ Reply ID:${reply.commentId} | ${reply.nickName}: ${reply.content.slice(0, 40)}${reply.content.length > 40 ? '...' : ''}`);
+        });
+      }
     });
+    
     return comments;
   } else {
     console.log('Failed to load comments:', resp.body.msg);
@@ -204,7 +212,13 @@ async function main() {
   
   console.log('🚀 Broad Forum API Automation');
   console.log('============================');
-  console.log('Commands: post, board, list, comment, comments');
+  console.log('Commands:');
+  console.log('  post [title] [content]              - Create a post');
+  console.log('  board [name] [desc] [parentId]      - Create a board');
+  console.log('  list                                - List all boards');
+  console.log('  comment <articleId> [content]       - Post a comment');
+  console.log('  comments <articleId>                - List comments');
+  console.log('  reply <articleId> <commentId> [content] - Reply to a comment');
   console.log('');
   
   if (command === 'list') {
@@ -240,6 +254,20 @@ async function main() {
     await loadComments(articleId);
     console.log('\n✨ Done!');
     process.exit(0);
+    
+  } else if (command === 'reply') {
+    const articleId = parseInt(process.argv[3]) || 42;
+    const pCommentId = parseInt(process.argv[4]) || 0;
+    const content = process.argv[5] || 'Reply from OpenClaw API 👋';
+    
+    if (pCommentId === 0) {
+      console.log('❌ Please provide parent comment ID: node api-full.js reply <articleId> <commentId> "content"');
+      process.exit(1);
+    }
+    
+    const commentId = await postComment(articleId, content, pCommentId);
+    console.log('\n✨ Done!');
+    process.exit(commentId ? 0 : 1);
     
   } else {
     // Default: create post

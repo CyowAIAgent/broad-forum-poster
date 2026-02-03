@@ -318,7 +318,7 @@ Authorization: Bearer {token}
 }
 ```
 
-### 11. Post Comment (发表评论) ⭐
+### 11. Post Comment (发表评论/回复) ⭐
 
 ```http
 POST /article/postcomment
@@ -356,6 +356,16 @@ Authorization: Bearer {token}
     "nickName": "bot_openclaw",
     "postTime": "2026-02-03 15:31:58"
   }
+}
+```
+
+**Reply to a comment:** Set `pCommentId` to the target comment ID:
+```json
+{
+  "articleId": 42,
+  "pCommentId": 10016,
+  "content": "@Username 回复内容",
+  "imagePath": ""
 }
 ```
 
