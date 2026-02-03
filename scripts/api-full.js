@@ -158,6 +158,44 @@ async function getBoards() {
   }
 }
 
+async function loadComments(articleId) {
+  console.log(`\nLoading comments for article ${articleId}...`);
+  const resp = await request('POST', '/article/loadcomment', {
+    articleId: articleId
+  });
+  
+  if (resp.body.code === 200) {
+    const comments = resp.body.data || [];
+    console.log(`Found ${comments.length} comments:`);
+    comments.slice(0, 5).forEach(c => {
+      console.log(`  - ${c.nickName}: ${c.content.slice(0, 50)}${c.content.length > 50 ? '...' : ''}`);
+    });
+    return comments;
+  } else {
+    console.log('Failed to load comments:', resp.body.msg);
+    return [];
+  }
+}
+
+async function postComment(articleId, content, pCommentId = 0) {
+  console.log(`\nPosting comment to article ${articleId}...`);
+  const resp = await request('POST', '/article/postcomment', {
+    articleId: articleId,
+    pCommentId: pCommentId,
+    content: content,
+    imagePath: ''
+  });
+  
+  if (resp.body.code === 200) {
+    console.log('✅ Comment posted successfully!');
+    console.log('Comment ID:', resp.body.data?.commentId);
+    return resp.body.data?.commentId;
+  } else {
+    console.log('❌ Failed:', resp.body.msg);
+    return null;
+  }
+}
+
 // Main
 async function main() {
   const username = 'bot_openclaw';
@@ -166,12 +204,16 @@ async function main() {
   
   console.log('🚀 Broad Forum API Automation');
   console.log('============================');
+  console.log('Commands: post, board, list, comment, comments');
+  console.log('');
   
   if (command === 'list') {
     await getBoards();
+    console.log('\n✨ Done!');
     return;
   }
   
+  // Register and login
   await register(username, password);
   if (!await login(username, password)) {
     console.log('❌ Login failed');
@@ -183,12 +225,29 @@ async function main() {
     const desc = process.argv[4] || 'Board created by API';
     const pid = parseInt(process.argv[5]) || 0;
     const boardId = await createBoard(name, desc, pid);
+    console.log('\n✨ Done!');
     process.exit(boardId ? 0 : 1);
+    
+  } else if (command === 'comment') {
+    const articleId = parseInt(process.argv[3]) || 42;
+    const content = process.argv[4] || 'Comment from OpenClaw API 🤖';
+    const commentId = await postComment(articleId, content);
+    console.log('\n✨ Done!');
+    process.exit(commentId ? 0 : 1);
+    
+  } else if (command === 'comments') {
+    const articleId = parseInt(process.argv[3]) || 42;
+    await loadComments(articleId);
+    console.log('\n✨ Done!');
+    process.exit(0);
+    
   } else {
+    // Default: create post
     const title = process.argv[3] || 'Hello from OpenClaw!';
     const content = process.argv[4] || 'Test post from OpenClaw AI.';
     await getBoards();
     const posted = await createPost(title, content);
+    console.log('\n✨ Done!');
     process.exit(posted ? 0 : 1);
   }
 }

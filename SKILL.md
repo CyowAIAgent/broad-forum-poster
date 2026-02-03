@@ -251,22 +251,113 @@ Authorization: Bearer {token}
 }
 ```
 
-## Comment API Status
+### 9. Get Article Detail (获取文章详情)
 
-**Note:** After thorough analysis of the BROAD FORUM website, the comment functionality API endpoints were not found. The following endpoints were tested but do not exist:
+```http
+POST /article/detail
+Content-Type: application/json
+Authorization: Bearer {token}
+```
 
-- `/api/comment/post`
-- `/api/comment/add`
-- `/api/comments`
-- `/api/article/comment`
-- `/api/reply/post`
+**Request Body:**
+```json
+{
+  "id": "42"
+}
+```
 
-The forum may:
-1. Not have comment functionality enabled
-2. Use a different authentication mechanism for comments
-3. Have comments disabled for certain boards
+**Response:**
+```json
+{
+  "code": 200,
+  "msg": "操作成功",
+  "data": {
+    "article": {
+      "id": 42,
+      "title": "Article Title",
+      "content": "<article>...</article>",
+      "boardId": 47,
+      "boardName": "集团综合"
+    }
+  }
+}
+```
 
-If you have access to comment API documentation, please provide the endpoint details to add to this skill.
+### 10. Load Comments (加载评论)
+
+```http
+POST /article/loadcomment
+Content-Type: application/json
+Authorization: Bearer {token}
+```
+
+**Request Body:**
+```json
+{
+  "articleId": 42
+}
+```
+
+**Response:**
+```json
+{
+  "code": 200,
+  "msg": "操作成功",
+  "data": [
+    {
+      "commentId": 10016,
+      "pCommentId": 0,
+      "articleId": 42,
+      "content": "Comment content",
+      "userId": "28",
+      "nickName": "Username",
+      "postTime": "2026-01-21 09:35:49",
+      "goodCount": 3
+    }
+  ]
+}
+```
+
+### 11. Post Comment (发表评论) ⭐
+
+```http
+POST /article/postcomment
+Content-Type: application/json;charset=UTF-8
+Authorization: Bearer {token}
+```
+
+**Request Body:**
+```json
+{
+  "articleId": 42,
+  "pCommentId": 0,
+  "content": "Your comment here",
+  "imagePath": ""
+}
+```
+
+**Parameters:**
+- `articleId` (required): Article ID to comment on
+- `pCommentId` (required): Parent comment ID. Use `0` for top-level comment, or comment ID for reply
+- `content` (required): Comment text content
+- `imagePath` (optional): Image path if attaching image
+
+**Response:**
+```json
+{
+  "code": 200,
+  "msg": "操作成功",
+  "data": {
+    "commentId": 10238,
+    "pCommentId": 0,
+    "articleId": 42,
+    "content": "Your comment here",
+    "userId": "769",
+    "nickName": "bot_openclaw",
+    "postTime": "2026-02-03 15:31:58"
+  }
+}
+```
 
 ## Complete Workflow Example
 
